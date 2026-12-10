@@ -301,6 +301,25 @@
 @media(max-width:620px){.project-grid,.video-grid{grid-auto-columns:100%;gap:14px}.stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:15px 12px}.slider-shell{margin-top:18px}}
 @media(max-width:350px){.stat-row{grid-template-columns:1fr}}
 
+
+/* Clean portfolio preview and high-contrast navigation */
+.nav-links .nav-cta,.nav-links .nav-cta.active,.nav-links .nav-cta:hover{background:var(--primary);color:#071006;font-weight:800}
+.nav-links .nav-cta:hover{background:var(--primary-2)}
+.hero-panel>img{display:block;margin:0}
+.modal-shell{width:min(1050px,100%);max-height:calc(100dvh - 36px);overflow:auto;display:block}
+.modal-top{justify-content:space-between;gap:12px;position:sticky;top:0;z-index:2;background:#0b110b}
+.modal-body{display:block;min-width:0}
+.viewer{display:flex;flex-direction:column;min-width:0;gap:12px}
+.viewer-stage{height:min(66dvh,760px);min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.viewer-stage img,.viewer-stage video{width:100%;height:100%;object-fit:contain;max-width:100%;max-height:100%}
+.viewer-stage:fullscreen{width:100%;height:100%;background:#030503;border:0;border-radius:0}
+.viewer-stage.expanded{height:calc(100dvh - 112px)}
+.viewer-controls{flex-wrap:nowrap;min-width:0}
+.viewer-controls[hidden]{display:none!important}
+.thumb-strip{min-width:0;flex:1;scrollbar-width:thin}
+.viewer-nav{flex-shrink:0}
+@media(max-width:620px){.modal-shell{max-height:calc(100dvh - 20px)}.viewer-stage{height:58dvh}.viewer-controls{flex-wrap:wrap}.thumb-strip{flex-basis:100%}.viewer-nav{margin-left:auto}.viewer-stage.expanded{height:calc(100dvh - 110px)}}
+
 </style>
 </head>
 <body>
@@ -356,12 +375,6 @@
           </div>
         </div>
         <aside class="hero-panel glass">
-          <div class="hero-panel-top">
-            <div>
-              <strong>Creative CV Preview</strong>
-              <span>Black and neon-green visual identity</span>
-            </div>
-          </div>
           <img src="./assets/docs/cv-preview.webp" alt="Muhammad Ibrar CV preview" />
           <div class="cv-actions">
             <a class="btn primary" href="./assets/docs/Muhammad_Ibrar_CV.pdf" download>Download CV</a>
@@ -495,11 +508,8 @@
         <div class="section-head">
           <div>
             <span class="eyebrow">Portfolio</span>
-            <h2>Selected posts, carousels, banners and campaign visuals.</h2>
+            <h2>Graphic Design Portfolio</h2>
           </div>
-          <p>
-            Explore my work, including real estate campaign posts, website banners, an Instagram grid, and a full Dubai real estate market carousel.
-          </p>
         </div>
         <div class="filter-bar" id="filters"></div>
         <div class="slider-shell" role="region" aria-label="Design projects slider">
@@ -519,11 +529,8 @@
         <div class="section-head">
           <div>
             <span class="eyebrow">Featured Videos</span>
-            <h2>Playable video projects for real estate, reporting and branding.</h2>
+            <h2>Video Editing Portfolio</h2>
           </div>
-          <p>
-            Watch selected video projects directly on desktop, tablet or mobile.
-          </p>
         </div>
         <div class="slider-shell" role="region" aria-label="Video projects slider">
           <div class="slider-tools">
@@ -644,23 +651,19 @@
   <footer class="footer">
     <div class="container">
       <span>© <span id="year"></span> Muhammad Ibrar. All rights reserved.</span>
-      <span>Designed in a black and neon-green visual style using Inter.</span>
     </div>
   </footer>
 
-  <div class="modal" id="projectModal" aria-hidden="true">
+  <div class="modal" id="projectModal" role="dialog" aria-modal="true" aria-label="Project preview" aria-hidden="true">
     <div class="modal-shell">
       <div class="modal-top">
-        <div class="modal-title-wrap">
-          <h3 id="modalTitle">Project Title</h3>
-          <p id="modalSubtitle">Project details</p>
-        </div>
-        <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+        <button class="btn primary" id="openFirstMedia">View Fullscreen</button>
+        <button class="modal-close" id="modalClose" aria-label="Close preview">✕</button>
       </div>
       <div class="modal-body">
         <div class="viewer">
           <div class="viewer-stage" id="viewerStage"></div>
-          <div class="viewer-controls">
+          <div class="viewer-controls" id="viewerControls">
             <div class="thumb-strip" id="thumbStrip"></div>
             <div class="viewer-nav" id="viewerNav">
               <button class="nav-arrow" id="prevMedia" aria-label="Previous media">‹</button>
@@ -668,15 +671,6 @@
             </div>
           </div>
         </div>
-        <aside class="details">
-          <span class="tag" id="modalTag">Category</span>
-          <p id="modalDesc"></p>
-          <ul class="detail-list" id="modalFeatures"></ul>
-          <div class="cta-actions">
-            <button class="btn primary" id="openFirstMedia">View Fullscreen</button>
-            <button class="btn" id="downloadCvInline" style="display:none">Download CV</button>
-          </div>
-        </aside>
       </div>
     </div>
   </div>
@@ -765,18 +759,12 @@
     const filtersEl = document.getElementById('filters');
     const videoGrid = document.getElementById('videoGrid');
     const modal = document.getElementById('projectModal');
-    const modalTitle = document.getElementById('modalTitle');
-    const modalSubtitle = document.getElementById('modalSubtitle');
-    const modalTag = document.getElementById('modalTag');
-    const modalDesc = document.getElementById('modalDesc');
-    const modalFeatures = document.getElementById('modalFeatures');
     const viewerStage = document.getElementById('viewerStage');
     const thumbStrip = document.getElementById('thumbStrip');
     const prevMedia = document.getElementById('prevMedia');
     const nextMedia = document.getElementById('nextMedia');
     const modalClose = document.getElementById('modalClose');
     const openFirstMedia = document.getElementById('openFirstMedia');
-    const downloadCvInline = document.getElementById('downloadCvInline');
     const year = document.getElementById('year');
     const menuBtn = document.getElementById('menuBtn');
     const navLinks = document.getElementById('navLinks');
@@ -874,16 +862,8 @@
       const project = portfolioProjects.find(item => item.id === projectId);
       if(!project) return;
       activeProject = project;
-      modalTitle.textContent = project.title;
-      modalSubtitle.textContent = `${project.category} • ${project.media.length} ${project.media.length === 1 ? 'asset' : 'assets'}`;
-      modalTag.textContent = project.tag;
-      modalDesc.textContent = project.description;
-      modalFeatures.innerHTML = '';
-      project.features.forEach(feature => {
-        const li = document.createElement('li');
-        li.textContent = feature;
-        modalFeatures.appendChild(li);
-      });
+      modal.setAttribute('aria-label', project.title + ' preview');
+      document.getElementById('viewerControls').hidden = project.media.length <= 1;
       thumbStrip.innerHTML = '';
       project.media.forEach((src, index) => {
         const thumb = document.createElement('button');
@@ -898,7 +878,6 @@
         thumbStrip.appendChild(thumb);
       });
       renderModalMedia(project, 0);
-      downloadCvInline.style.display = project.showDownload ? 'inline-flex' : 'none';
       modal.classList.add('open');
       modal.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
@@ -908,6 +887,8 @@
       modal.classList.remove('open');
       modal.setAttribute('aria-hidden', 'true');
       viewerStage.innerHTML = '';
+      viewerStage.classList.remove('expanded');
+      openFirstMedia.textContent = 'View Fullscreen';
       document.body.style.overflow = '';
     }
 
@@ -923,14 +904,19 @@
       renderModalMedia(activeProject, nextIndex);
     });
 
-    openFirstMedia.addEventListener('click', () => {
-      const mediaElement = viewerStage.querySelector('img,video');
-      if(!mediaElement) return;
-      if(mediaElement.requestFullscreen) mediaElement.requestFullscreen();
+    openFirstMedia.addEventListener('click', async () => {
+      const media = viewerStage.querySelector('img,video');
+      if(!media) return;
+      try {
+        if(document.fullscreenElement) { await document.exitFullscreen(); return; }
+        if(viewerStage.requestFullscreen) { await viewerStage.requestFullscreen(); return; }
+        if(media.webkitEnterFullscreen) { media.webkitEnterFullscreen(); return; }
+      } catch(e) { /* fallback for browsers restricting fullscreen */ }
+      viewerStage.classList.toggle('expanded');
+      openFirstMedia.textContent = viewerStage.classList.contains('expanded') ? 'Exit Fullscreen' : 'View Fullscreen';
     });
-
-    downloadCvInline.addEventListener('click', () => {
-      window.location.href = './assets/docs/Muhammad_Ibrar_CV.pdf';
+    document.addEventListener('fullscreenchange', () => {
+      openFirstMedia.textContent = document.fullscreenElement ? 'Exit Fullscreen' : 'View Fullscreen';
     });
 
     modalClose.addEventListener('click', closeModal);
